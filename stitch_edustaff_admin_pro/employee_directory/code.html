@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&amp;family=Work+Sans:wght@400;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 4px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #e4e2e1;
+      border-radius: 10px;
+    }
+    .premium-shadow {
+      box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.04);
+    }
+  </style>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-error": "#ffffff",
+            "on-tertiary-fixed-variant": "#474741",
+            "surface": "#f8f9ff",
+            "on-primary-fixed-variant": "#474747",
+            "surface-tint": "#5f5e5e",
+            "primary-fixed-dim": "#c8c6c6",
+            "surface-dim": "#ccdbf4",
+            "secondary": "#735c00",
+            "on-surface-variant": "#444748",
+            "error-container": "#ffdad6",
+            "surface-container-low": "#eff4ff",
+            "primary-fixed": "#e4e2e1",
+            "primary": "#181919",
+            "on-secondary-fixed": "#241a00",
+            "primary-container": "#2d2d2d",
+            "secondary-fixed": "#ffe088",
+            "on-tertiary": "#ffffff",
+            "on-background": "#0d1c2f",
+            "on-tertiary-container": "#96948d",
+            "surface-container-highest": "#d5e3fd",
+            "surface-container": "#e6eeff",
+            "outline": "#747878",
+            "on-primary-fixed": "#1b1c1c",
+            "on-secondary-fixed-variant": "#574500",
+            "surface-variant": "#d5e3fd",
+            "tertiary-fixed": "#e5e2da",
+            "on-tertiary-fixed": "#1c1c17",
+            "tertiary-container": "#2d2d28",
+            "tertiary-fixed-dim": "#c9c6bf",
+            "on-primary-container": "#959494",
+            "tertiary": "#181814",
+            "surface-container-high": "#dde9ff",
+            "inverse-primary": "#c8c6c6",
+            "on-secondary": "#ffffff",
+            "surface-bright": "#f8f9ff",
+            "on-surface": "#0d1c2f",
+            "error": "#ba1a1a",
+            "secondary-container": "#fed65b",
+            "surface-container-lowest": "#ffffff",
+            "background": "#f8f9ff",
+            "on-secondary-container": "#745c00",
+            "on-primary": "#ffffff",
+            "outline-variant": "#c4c7c7",
+            "on-error-container": "#93000a",
+            "inverse-surface": "#233144",
+            "inverse-on-surface": "#ebf1ff",
+            "secondary-fixed-dim": "#e9c349"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "xs": "4px",
+            "lg": "32px",
+            "base": "8px",
+            "margin-desktop": "40px",
+            "xl": "48px",
+            "sm": "12px",
+            "md": "20px",
+            "gutter": "24px",
+            "margin-mobile": "16px"
+          },
+          "fontFamily": {
+            "body-lg": ["Work Sans"],
+            "label-md": ["Work Sans"],
+            "title-lg": ["Manrope"],
+            "body-md": ["Work Sans"],
+            "headline-lg": ["Manrope"],
+            "headline-lg-mobile": ["Manrope"],
+            "display-lg": ["Manrope"]
+          },
+          "fontSize": {
+            "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+            "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600"}],
+            "title-lg": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+            "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+            "headline-lg": ["32px", {"lineHeight": "40px", "fontWeight": "700"}],
+            "headline-lg-mobile": ["24px", {"lineHeight": "32px", "fontWeight": "700"}],
+            "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "800"}]
+          }
+        },
+      },
+    }
+  </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background font-body-md min-h-screen pb-32 md:pb-0">
+<!-- TopAppBar -->
+<header class="sticky top-0 w-full z-40 bg-background dark:bg-background">
+<div class="flex justify-between items-center px-margin-mobile md:px-margin-desktop py-base w-full">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-primary text-3xl" data-icon="location_city">location_city</span>
+<h1 class="text-title-lg font-title-lg font-bold text-primary dark:text-primary-fixed">EduStaff Admin</h1>
+</div>
+<div class="flex items-center gap-sm">
+<button class="flex items-center justify-center w-10 h-10 rounded-full hover:opacity-80 transition-opacity active:opacity-70">
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="notifications">notifications</span>
+</button>
+<div class="hidden md:flex items-center gap-md">
+<span class="text-primary font-bold font-label-md text-label-md cursor-pointer">Dashboard</span>
+<span class="text-primary font-bold font-label-md text-label-md cursor-pointer underline underline-offset-8">Employees</span>
+<span class="text-on-surface-variant font-label-md text-label-md cursor-pointer hover:opacity-80">Attendance</span>
+<span class="text-on-surface-variant font-label-md text-label-md cursor-pointer hover:opacity-80">Payroll</span>
+</div>
+<img alt="Admin" class="w-8 h-8 rounded-full border border-outline-variant" data-alt="A professional headshot of a senior female executive in a well-lit modern corporate office. She is smiling warmly at the camera, conveying authority and approachability. The background features blurred architectural elements of a premium academic institution with soft ivory and beige tones." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAIym3z5kKRuNpNt6TDi_imeqplanOaqWGSZn1_ep6q1uvB2SIn23U7TPCpaswM8MtgCjC_Fa77aOjR6fxJlQGOD-9IaUhzBYUOxQGa_byoPjzBsJn07qnuppaQUD8S_uuLLG0GbwMKPb9bmJ82prdwi1GPU_3KdYZnvwW-Lf_f68-iCZKJlxmmV7EpFYPQ-SUQkSxm_ErgMaF7USVsUs-YAMkBwPjUhJJ-XLAgZnh8iL_s0pNuOlbJDBvAPOO2DkaJEfNkq3FDWn4"/>
+</div>
+</div>
+</header>
+<main class="max-w-7xl mx-auto px-margin-mobile md:px-margin-desktop pt-base">
+<!-- Search and Filters -->
+<section class="mb-lg">
+<div class="flex flex-col md:flex-row gap-md items-center justify-between">
+<div class="relative w-full md:max-w-md">
+<span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-on-surface-variant" data-icon="search">search</span>
+<input class="w-full pl-12 pr-4 py-3 bg-surface-container-low border-none rounded-xl focus:ring-2 focus:ring-secondary-container transition-all text-body-md font-body-md text-on-surface" placeholder="Search employees by name, ID or role..." type="text"/>
+</div>
+<div class="flex gap-sm w-full md:w-auto overflow-x-auto pb-2 md:pb-0 custom-scrollbar">
+<button class="flex items-center gap-xs px-4 py-2 bg-surface-container-lowest border border-outline-variant rounded-full text-label-md font-label-md text-on-surface-variant hover:bg-surface-container-highest transition-colors active:scale-95">
+<span class="material-symbols-outlined text-sm" data-icon="filter_list">filter_list</span>
+            Branch
+          </button>
+<button class="flex items-center gap-xs px-4 py-2 bg-surface-container-lowest border border-outline-variant rounded-full text-label-md font-label-md text-on-surface-variant hover:bg-surface-container-highest transition-colors active:scale-95">
+<span class="material-symbols-outlined text-sm" data-icon="corporate_fare">corporate_fare</span>
+            Dept
+          </button>
+<button class="flex items-center gap-xs px-4 py-2 bg-surface-container-lowest border border-outline-variant rounded-full text-label-md font-label-md text-on-surface-variant hover:bg-surface-container-highest transition-colors active:scale-95">
+<span class="material-symbols-outlined text-sm" data-icon="check_circle">check_circle</span>
+            Status
+          </button>
+<button class="flex items-center justify-center w-10 h-10 bg-primary text-on-primary rounded-full hover:opacity-90 active:scale-95 shrink-0">
+<span class="material-symbols-outlined" data-icon="tune">tune</span>
+</button>
+</div>
+</div>
+</section>
+<!-- Employee Grid (Bento style hint) -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-gutter mb-xl">
+<!-- Card Template 1 -->
+<div class="bg-surface-container-lowest premium-shadow rounded-[20px] p-md flex flex-col gap-md transition-transform hover:translate-y-[-4px] cursor-pointer">
+<div class="flex justify-between items-start">
+<img alt="Employee" class="w-16 h-16 rounded-2xl object-cover border-2 border-surface-container" data-alt="A clean, minimalist studio portrait of a male teacher in his early 30s. He wears a neutral-toned cardigan and glasses, smiling with a professional and friendly demeanor. The lighting is soft and even, highlighting the warm white and beige aesthetic of the high-end educational branding." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDUO7wWVuEOO66PQMOKDA3p_MwURtzYIpkQJUY_BmlAm2JPJhg0v213j-qzYOBY1GPNo6Y-IezbRndcs8RKXpBDYNR8WrYLcqXEPK5ukYx0bXOiF-P9io7e-_0irVuNWN7fAoZ5thYJGEQZDzT3bEeb8hAGt3-Q2DlBcaIpqXI2xw8fN94soLtohNGcDKB5pUoYazNGd57gwmYkyPDS5pfF8IEbuH9UafprsHqrkKlL7QxgLAoMlofVnVSZUP-VVevtCX6bfIM9dDE"/>
+<span class="px-3 py-1 bg-secondary-container bg-opacity-20 text-on-secondary-container text-label-md font-label-md rounded-full">Active</span>
+</div>
+<div>
+<h3 class="text-title-lg font-title-lg text-primary">Julian Casablancas</h3>
+<p class="text-label-md font-label-md text-on-surface-variant uppercase tracking-wider">ID: EDU-2024-001</p>
+</div>
+<div class="space-y-2 pt-2 border-t border-surface-container">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-on-tertiary-container" data-icon="work">work</span>
+<span class="text-body-md font-body-md text-on-surface-variant">Senior Faculty</span>
+</div>
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-on-tertiary-container" data-icon="apartment">apartment</span>
+<span class="text-body-md font-body-md text-on-surface-variant">Cambridge Campus</span>
+</div>
+</div>
+</div>
+<!-- Card Template 2 -->
+<div class="bg-surface-container-lowest premium-shadow rounded-[20px] p-md flex flex-col gap-md transition-transform hover:translate-y-[-4px] cursor-pointer">
+<div class="flex justify-between items-start">
+<img alt="Employee" class="w-16 h-16 rounded-2xl object-cover border-2 border-surface-container" data-alt="A professional headshot of a middle-aged woman working as an academic director. She has a confident and welcoming smile, wearing a structured blazer in a deep navy. The lighting is high-key and bright, evoking the airy and premium feel of a top-tier school's ivory halls." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB2J_GaX9wyDKXAGBwE4gWqI1Oh8azrrsOETOnw4F8oXCXNwrUhCy8pHj5crSxxhmf8teY2OO4h6sMqDnmOsm00BTFKo_6hiyHI8H15qIdLKNuBZeThAhjZmfP0MIM5I-am55TV-nQ1Laxn_9Jm_zkmusmh9dM4XORPacFuRmrZEEJILn3yL6jsiZR77-Zeee5XcFyWUgLiaRteqdZrwuK46FV-iTBmHY-ZU5EpPlENeq1NpKplOm-fkVa6n_DT9r5yXlNIi_kQCV0"/>
+<span class="px-3 py-1 bg-secondary-container bg-opacity-20 text-on-secondary-container text-label-md font-label-md rounded-full">Active</span>
+</div>
+<div>
+<h3 class="text-title-lg font-title-lg text-primary">Elena Rodriguez</h3>
+<p class="text-label-md font-label-md text-on-surface-variant uppercase tracking-wider">ID: EDU-2024-012</p>
+</div>
+<div class="space-y-2 pt-2 border-t border-surface-container">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-on-tertiary-container" data-icon="work">work</span>
+<span class="text-body-md font-body-md text-on-surface-variant">Dept. Head (Science)</span>
+</div>
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-on-tertiary-container" data-icon="apartment">apartment</span>
+<span class="text-body-md font-body-md text-on-surface-variant">St. Mary's Branch</span>
+</div>
+</div>
+</div>
+<!-- Card Template 3 (Inactive) -->
+<div class="bg-surface-container-lowest premium-shadow rounded-[20px] p-md flex flex-col gap-md opacity-80 transition-transform hover:translate-y-[-4px] cursor-pointer">
+<div class="flex justify-between items-start">
+<img alt="Employee" class="w-16 h-16 rounded-2xl object-cover grayscale border-2 border-surface-container" data-alt="A studio portrait of a young man with a neutral expression, representing an administrative staff member. He is wearing a simple polo shirt. The background is a soft beige tone, matching the corporate stationery aesthetic. The image is clean and well-composed with soft studio lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCxZPD4IIexAgSISS9YY5NylRqDhob-zLn_11x4mZ7o8dV5N2HIS1DkfV6GHxUK2nc7ybX3sUrrw5t4SWls-9tq1iXLguLyDrfzQsbkS4COmU-4P6nG-02jBKnLyUhfMdq_RgxwZR-efc0r57aufy94PVIHxlbFpXFtPKVi3MyLaO9sx-sk8Q2X7laFDXhinnMey-_qd9eA-9E71JWBUIQrOVIlPwfOD0ng6xlfrrw7eBZZ2TYUJsNphGExJQZWDeVEHS1-7xvQ3PI"/>
+<span class="px-3 py-1 bg-surface-variant text-on-surface-variant text-label-md font-label-md rounded-full">Inactive</span>
+</div>
+<div>
+<h3 class="text-title-lg font-title-lg text-primary">Marcus Sterling</h3>
+<p class="text-label-md font-label-md text-on-surface-variant uppercase tracking-wider">ID: EDU-2023-441</p>
+</div>
+<div class="space-y-2 pt-2 border-t border-surface-container">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-on-tertiary-container" data-icon="work">work</span>
+<span class="text-body-md font-body-md text-on-surface-variant">Admin Coordinator</span>
+</div>
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-on-tertiary-container" data-icon="apartment">apartment</span>
+<span class="text-body-md font-body-md text-on-surface-variant">Oakwood Campus</span>
+</div>
+</div>
+</div>
+<!-- Card Template 4 -->
+<div class="bg-surface-container-lowest premium-shadow rounded-[20px] p-md flex flex-col gap-md transition-transform hover:translate-y-[-4px] cursor-pointer">
+<div class="flex justify-between items-start">
+<img alt="Employee" class="w-16 h-16 rounded-2xl object-cover border-2 border-surface-container" data-alt="A professional and friendly portrait of an East Asian female educator in her late 20s. She is smiling naturally, wearing a soft cream sweater. The lighting is warm and inviting, set against a blurred background of a modern, well-lit school library with light wood textures." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA0KcgiRcUxfQwEukZNUw5AOArlyvCvZGk8q5dYbIYrhIt3pmOiTJo4kBKp6ZL-FQD0BMjgOR36e8Jq2Kd3ZLIc4dLADdTezMV9-5--8v1ByaLLRDdZgp9_8ceLwkkphfBfW_oFX9TEKlxSSZmS2TUScWaZcfK-ZE55s_7X6i6hQZ6AUsiTxj1yKpicdRbCMBCjGv_fMlUgYLjelGZmuOcY1esZ6ljoEWyYGXTcWXEcSkqVALEZh-YxFaLVLHd-saCKZGejGvrA7Yg"/>
+<span class="px-3 py-1 bg-secondary-container bg-opacity-20 text-on-secondary-container text-label-md font-label-md rounded-full">Active</span>
+</div>
+<div>
+<h3 class="text-title-lg font-title-lg text-primary">Sora Tanaka</h3>
+<p class="text-label-md font-label-md text-on-surface-variant uppercase tracking-wider">ID: EDU-2024-089</p>
+</div>
+<div class="space-y-2 pt-2 border-t border-surface-container">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-on-tertiary-container" data-icon="work">work</span>
+<span class="text-body-md font-body-md text-on-surface-variant">Librarian</span>
+</div>
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-on-tertiary-container" data-icon="apartment">apartment</span>
+<span class="text-body-md font-body-md text-on-surface-variant">Main Campus</span>
+</div>
+</div>
+</div>
+<!-- More Card Variations for filling the grid -->
+<div class="bg-surface-container-lowest premium-shadow rounded-[20px] p-md flex flex-col gap-md transition-transform hover:translate-y-[-4px] cursor-pointer">
+<div class="flex justify-between items-start">
+<img alt="Employee" class="w-16 h-16 rounded-2xl object-cover border-2 border-surface-container" data-alt="A portrait of a male sports instructor in high-end athletic wear. He has an energetic and focused expression. The lighting is bright and outdoor-inspired, reflecting a premium athletic facility atmosphere. The color palette is consistent with warm ivory and charcoal accents." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBUtMLXjg679Gj9u4ILQ1SxDVP2Oyejwj_QLvsZWB7MfEWxTGYT1q_itAx-y1yP8fZYzp6aU9PhoLmSFIET9ljM1e2qnyl7f4UMtzamLMv61OLmecdPRiz1hDvZrKBePwJZYq7Uzxg2fwhv9uW7ZzHsWMVUWiZ_lj-RrR0c9qiZ7ocv6Psx9nsdXwm9sqgiO_Ty84KXeIr0Tkxpug8ZEWG-SCBM_Nu7GshEGJXH-mwjqPaJF854suOcftkRpKOS6qP3cAGMP-U7zPY"/>
+<span class="px-3 py-1 bg-secondary-container bg-opacity-20 text-on-secondary-container text-label-md font-label-md rounded-full">Active</span>
+</div>
+<div>
+<h3 class="text-title-lg font-title-lg text-primary">David Beckham</h3>
+<p class="text-label-md font-label-md text-on-surface-variant uppercase tracking-wider">ID: EDU-2024-105</p>
+</div>
+<div class="space-y-2 pt-2 border-t border-surface-container">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-on-tertiary-container" data-icon="work">work</span>
+<span class="text-body-md font-body-md text-on-surface-variant">Athletic Coach</span>
+</div>
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-on-tertiary-container" data-icon="apartment">apartment</span>
+<span class="text-body-md font-body-md text-on-surface-variant">Riverside Sports Complex</span>
+</div>
+</div>
+</div>
+<div class="bg-surface-container-lowest premium-shadow rounded-[20px] p-md flex flex-col gap-md transition-transform hover:translate-y-[-4px] cursor-pointer">
+<div class="flex justify-between items-start">
+<img alt="Employee" class="w-16 h-16 rounded-2xl object-cover border-2 border-surface-container" data-alt="A high-quality portrait of a female counselor with a compassionate and calm expression. She is wearing professional attire in soft earth tones. The background is a serene office with soft lighting, creating a trustworthy and professional academic environment." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDy-mA8MVk7jdwM2d7JLOHLGt2z8MABaEvhZWVvKuFvf-Bi4NwjlxVQqbVzdE4WKqhSW5TYVa2tnSUe4BaSe5Uw3B9LoM3RNF37t9ZO4WpyuOlfEn7WQPO2Amoc6u88ZduB-02zrwGQJg8-qqhIISpvgHBW2NS5OIhWz45TGdRIkisgB_TJDvd4DTLeYZAtM6ZxXnkmGM6ziR_6zg3BKLxYXs4FBvwfqjGv0TxRMf9uPWI-JHSdbni57iFue5Zytt6_e3tREcAAy4c"/>
+<span class="px-3 py-1 bg-secondary-container bg-opacity-20 text-on-secondary-container text-label-md font-label-md rounded-full">Active</span>
+</div>
+<div>
+<h3 class="text-title-lg font-title-lg text-primary">Grace Hopper</h3>
+<p class="text-label-md font-label-md text-on-surface-variant uppercase tracking-wider">ID: EDU-2024-055</p>
+</div>
+<div class="space-y-2 pt-2 border-t border-surface-container">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-on-tertiary-container" data-icon="work">work</span>
+<span class="text-body-md font-body-md text-on-surface-variant">Student Counselor</span>
+</div>
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-on-tertiary-container" data-icon="apartment">apartment</span>
+<span class="text-body-md font-body-md text-on-surface-variant">Cambridge Campus</span>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Add Employee FAB -->
+<button class="fixed bottom-24 right-8 md:bottom-12 md:right-12 z-50 flex items-center gap-2 bg-primary text-on-primary px-6 py-4 rounded-full shadow-lg hover:shadow-xl active:scale-95 transition-all group">
+<span class="material-symbols-outlined text-secondary-fixed text-2xl" data-icon="add" style="font-variation-settings: 'FILL' 1;">add</span>
+<span class="text-label-md font-label-md font-bold">Add Employee</span>
+</button>
+<!-- BottomNavBar -->
+<nav class="md:hidden fixed bottom-0 left-0 w-full flex justify-around items-center px-4 py-3 bg-surface dark:bg-surface-container-low border-t border-outline-variant dark:border-outline shadow-[0_-4px_12px_rgba(0,0,0,0.04)] z-50 rounded-t-xl">
+<div class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-highest dark:hover:bg-surface-container-high active:scale-95 transition-transform duration-200 cursor-pointer">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span class="text-label-md font-label-md">Dashboard</span>
+</div>
+<div class="flex flex-col items-center justify-center bg-secondary-container text-on-secondary-container rounded-full px-4 py-1 active:scale-95 transition-transform duration-200 cursor-pointer">
+<span class="material-symbols-outlined" data-icon="badge">badge</span>
+<span class="text-label-md font-label-md">Employees</span>
+</div>
+<div class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-highest dark:hover:bg-surface-container-high active:scale-95 transition-transform duration-200 cursor-pointer">
+<span class="material-symbols-outlined" data-icon="event_available">event_available</span>
+<span class="text-label-md font-label-md">Attendance</span>
+</div>
+<div class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-highest dark:hover:bg-surface-container-high active:scale-95 transition-transform duration-200 cursor-pointer">
+<span class="material-symbols-outlined" data-icon="payments">payments</span>
+<span class="text-label-md font-label-md">Payroll</span>
+</div>
+<div class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-highest dark:hover:bg-surface-container-high active:scale-95 transition-transform duration-200 cursor-pointer">
+<span class="material-symbols-outlined" data-icon="menu">menu</span>
+<span class="text-label-md font-label-md">More</span>
+</div>
+</nav>
+<script>
+    // Micro-interactions
+    document.querySelectorAll('.premium-shadow').forEach(card => {
+      card.addEventListener('mouseenter', () => {
+        card.style.borderColor = 'var(--secondary-container)';
+      });
+      card.addEventListener('mouseleave', () => {
+        card.style.borderColor = 'transparent';
+      });
+    });
+
+    // Simple Search Filter Simulation
+    const searchInput = document.querySelector('input[type="text"]');
+    const cards = document.querySelectorAll('.grid > div');
+
+    searchInput.addEventListener('input', (e) => {
+      const term = e.target.value.toLowerCase();
+      cards.forEach(card => {
+        const name = card.querySelector('h3').textContent.toLowerCase();
+        const role = card.querySelector('.text-body-md').textContent.toLowerCase();
+        if (name.includes(term) || role.includes(term)) {
+          card.style.display = 'flex';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    });
+  </script>
+</body></html>

@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>EduStaff Admin Login</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&amp;family=Work+Sans:wght@400;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-error": "#ffffff",
+                        "on-tertiary-fixed-variant": "#474741",
+                        "surface": "#f8f9ff",
+                        "on-primary-fixed-variant": "#474747",
+                        "surface-tint": "#5f5e5e",
+                        "primary-fixed-dim": "#c8c6c6",
+                        "surface-dim": "#ccdbf4",
+                        "secondary": "#735c00",
+                        "on-surface-variant": "#444748",
+                        "error-container": "#ffdad6",
+                        "surface-container-low": "#eff4ff",
+                        "primary-fixed": "#e4e2e1",
+                        "primary": "#181919",
+                        "on-secondary-fixed": "#241a00",
+                        "primary-container": "#2d2d2d",
+                        "secondary-fixed": "#ffe088",
+                        "on-tertiary": "#ffffff",
+                        "on-background": "#0d1c2f",
+                        "on-tertiary-container": "#96948d",
+                        "surface-container-highest": "#d5e3fd",
+                        "surface-container": "#e6eeff",
+                        "outline": "#747878",
+                        "on-primary-fixed": "#1b1c1c",
+                        "on-secondary-fixed-variant": "#574500",
+                        "surface-variant": "#d5e3fd",
+                        "tertiary-fixed": "#e5e2da",
+                        "on-tertiary-fixed": "#1c1c17",
+                        "tertiary-container": "#2d2d28",
+                        "tertiary-fixed-dim": "#c9c6bf",
+                        "on-primary-container": "#959494",
+                        "tertiary": "#181814",
+                        "surface-container-high": "#dde9ff",
+                        "inverse-primary": "#c8c6c6",
+                        "on-secondary": "#ffffff",
+                        "surface-bright": "#f8f9ff",
+                        "on-surface": "#0d1c2f",
+                        "error": "#ba1a1a",
+                        "secondary-container": "#fed65b",
+                        "surface-container-lowest": "#ffffff",
+                        "background": "#f8f9ff",
+                        "on-secondary-container": "#745c00",
+                        "on-primary": "#ffffff",
+                        "outline-variant": "#c4c7c7",
+                        "on-error-container": "#93000a",
+                        "inverse-surface": "#233144",
+                        "inverse-on-surface": "#ebf1ff",
+                        "secondary-fixed-dim": "#e9c349"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "xs": "4px",
+                        "lg": "32px",
+                        "base": "8px",
+                        "margin-desktop": "40px",
+                        "xl": "48px",
+                        "sm": "12px",
+                        "md": "20px",
+                        "gutter": "24px",
+                        "margin-mobile": "16px"
+                    },
+                    "fontFamily": {
+                        "body-lg": ["Work Sans"],
+                        "label-md": ["Work Sans"],
+                        "title-lg": ["Manrope"],
+                        "body-md": ["Work Sans"],
+                        "headline-lg": ["Manrope"],
+                        "headline-lg-mobile": ["Manrope"],
+                        "display-lg": ["Manrope"]
+                    },
+                    "fontSize": {
+                        "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                        "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600"}],
+                        "title-lg": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                        "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                        "headline-lg": ["32px", {"lineHeight": "40px", "fontWeight": "700"}],
+                        "headline-lg-mobile": ["24px", {"lineHeight": "32px", "fontWeight": "700"}],
+                        "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "800"}]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        body {
+            background-color: #fcfaf7; /* Custom Warm Ivory Background as requested */
+        }
+        .input-focus-border:focus {
+            border-bottom: 2px solid #fed65b !important; /* Soft Gold bottom stroke */
+        }
+        .glass-background {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="min-h-screen flex items-center justify-center font-body-md text-on-surface p-margin-mobile">
+<!-- Background Decorative Element -->
+<div class="fixed inset-0 overflow-hidden pointer-events-none opacity-20">
+<div class="absolute -top-[10%] -left-[10%] w-[50%] h-[50%] bg-secondary-container rounded-full blur-[120px]"></div>
+<div class="absolute -bottom-[10%] -right-[10%] w-[40%] h-[40%] bg-surface-container-highest rounded-full blur-[100px]"></div>
+</div>
+<!-- Main Content Canvas -->
+<main class="relative z-10 w-full max-w-md">
+<!-- Logo Section -->
+<div class="flex flex-col items-center mb-lg">
+<div class="bg-primary p-3 rounded-xl mb-base">
+<span class="material-symbols-outlined text-surface text-[32px]">location_city</span>
+</div>
+<h1 class="font-title-lg text-title-lg text-primary tracking-tight">EduStaff Admin</h1>
+<p class="font-label-md text-label-md text-on-surface-variant mt-xs uppercase">Institutional Portal</p>
+</div>
+<!-- Login Card -->
+<div class="bg-surface-container-lowest rounded-[20px] shadow-[0_4px_12px_rgba(0,0,0,0.04)] p-md md:p-lg border border-surface-container">
+<header class="mb-lg">
+<h2 class="font-headline-lg-mobile text-headline-lg-mobile text-primary mb-xs">Welcome back</h2>
+<p class="font-body-md text-body-md text-on-surface-variant">Please enter your credentials to manage your workforce.</p>
+</header>
+<form class="space-y-md" onsubmit="event.preventDefault();">
+<!-- Field: Email/Employee ID -->
+<div class="group">
+<label class="block font-label-md text-label-md text-on-surface-variant mb-xs ml-1" for="employee_id">Email or Employee ID</label>
+<div class="relative">
+<div class="absolute inset-y-0 left-4 flex items-center pointer-events-none text-on-surface-variant">
+<span class="material-symbols-outlined text-[20px]">badge</span>
+</div>
+<input class="w-full h-[56px] pl-12 pr-4 bg-surface-container-low border-0 border-b-2 border-transparent rounded-[20px] font-body-md text-body-md text-primary focus:ring-0 input-focus-border transition-all duration-300" id="employee_id" name="employee_id" placeholder="e.g. AD-10293" type="text"/>
+</div>
+</div>
+<!-- Field: Password -->
+<div class="group">
+<div class="flex justify-between items-center mb-xs ml-1">
+<label class="block font-label-md text-label-md text-on-surface-variant" for="password">Password</label>
+<a class="font-label-md text-label-md text-secondary hover:text-on-secondary-container transition-colors" href="#">Forgot Password?</a>
+</div>
+<div class="relative">
+<div class="absolute inset-y-0 left-4 flex items-center pointer-events-none text-on-surface-variant">
+<span class="material-symbols-outlined text-[20px]">lock</span>
+</div>
+<input class="w-full h-[56px] pl-12 pr-12 bg-surface-container-low border-0 border-b-2 border-transparent rounded-[20px] font-body-md text-body-md text-primary focus:ring-0 input-focus-border transition-all duration-300" id="password" name="password" placeholder="••••••••" type="password"/>
+<button class="absolute inset-y-0 right-4 flex items-center text-on-surface-variant hover:text-primary transition-colors" type="button">
+<span class="material-symbols-outlined text-[20px]">visibility</span>
+</button>
+</div>
+</div>
+<!-- Remember Me -->
+<div class="flex items-center space-x-base py-xs">
+<input class="w-5 h-5 rounded border-outline-variant text-primary focus:ring-primary" id="remember" type="checkbox"/>
+<label class="font-body-md text-body-md text-on-surface-variant cursor-pointer select-none" for="remember">Stay logged in for 30 days</label>
+</div>
+<!-- Login Button -->
+<button class="w-full h-[56px] bg-primary text-surface rounded-[20px] font-title-lg text-[18px] hover:shadow-lg active:scale-[0.98] transition-all duration-300 flex items-center justify-center gap-base mt-lg group" type="submit">
+<span>Login</span>
+<span class="material-symbols-outlined group-hover:translate-x-1 transition-transform">arrow_forward</span>
+</button>
+</form>
+<!-- Footer Message -->
+<footer class="mt-xl pt-lg border-t border-surface-container text-center">
+<p class="font-body-md text-body-md text-on-surface-variant">
+                    Need assistance? <a class="text-primary font-bold hover:underline" href="#">Contact Support</a>
+</p>
+</footer>
+</div>
+<!-- Decorative Info Card (Bento Style) -->
+<div class="mt-gutter grid grid-cols-2 gap-base opacity-80">
+<div class="bg-surface-container-high p-md rounded-[20px] flex flex-col items-center justify-center text-center">
+<span class="material-symbols-outlined text-on-surface-variant mb-xs">verified_user</span>
+<span class="font-label-md text-[10px] text-on-surface-variant uppercase tracking-widest">Secure Link</span>
+</div>
+<div class="bg-secondary-container p-md rounded-[20px] flex flex-col items-center justify-center text-center">
+<span class="material-symbols-outlined text-on-secondary-container mb-xs">school</span>
+<span class="font-label-md text-[10px] text-on-secondary-container uppercase tracking-widest">Admin Portal</span>
+</div>
+</div>
+</main>
+<!-- Visual Background Image (Abstract Corporate) -->
+<div class="hidden lg:block fixed right-0 top-0 bottom-0 w-1/3 p-xl">
+<div class="w-full h-full rounded-[40px] overflow-hidden shadow-2xl relative">
+<img class="w-full h-full object-cover" data-alt="A premium high-end photograph of a prestigious university hallway with warm golden afternoon sunlight streaming through large arched windows. The scene captures polished marble floors reflecting the light, and deep mahogany architectural details, evoking a sense of heritage, academic authority, and sophisticated institutional warmth. The mood is serene and aspirational, perfectly aligning with a premium educational SaaS brand." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAkCLxtZVleJtRghuC0AEFV1z3w4U5go5CHb60ueftI5DUIfd6yhK0zXfCrwsp7mVenFnhZMvTLRRyh95IGNZ1qZnY_jCqdonklBnLKFI95RqT5suctDiDvFXf65cegAIm3YhN612LRvs2k2AxDjRR86g1IHoThxdPSMA8VfN1clnRHdnk09J1E4NzXCCj6yuSiAY-GYihookONEQSsAVE31f-yLKDAvaKfohnYlvo2ENtu4Ors-PvNPdMZPQei6bXopPjGnG3yiMo"/>
+<div class="absolute inset-0 bg-gradient-to-t from-primary/60 to-transparent flex flex-col justify-end p-xl">
+<h3 class="text-surface font-display-lg text-[32px] mb-sm leading-tight">Elevating School Management</h3>
+<p class="text-surface/80 font-body-lg text-body-lg">Modern tools for modern educators. Empowering institutional directors since 2012.</p>
+</div>
+</div>
+</div>
+<script>
+        // Micro-interaction for password toggle
+        const toggleBtn = document.querySelector('button[type="button"]');
+        const passwordInput = document.getElementById('password');
+        const visibilityIcon = toggleBtn.querySelector('.material-symbols-outlined');
+
+        toggleBtn.addEventListener('click', () => {
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+            visibilityIcon.textContent = type === 'password' ? 'visibility' : 'visibility_off';
+        });
+
+        // Simple enter animation
+        document.addEventListener('DOMContentLoaded', () => {
+            const main = document.querySelector('main');
+            main.style.opacity = '0';
+            main.style.transform = 'translateY(20px)';
+            main.style.transition = 'all 0.6s cubic-bezier(0.16, 1, 0.3, 1)';
+            
+            setTimeout(() => {
+                main.style.opacity = '1';
+                main.style.transform = 'translateY(0)';
+            }, 100);
+        });
+    </script>
+</body></html>
