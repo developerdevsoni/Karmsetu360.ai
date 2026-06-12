@@ -71,10 +71,20 @@ class _SettingsPageState extends State<SettingsPage> {
     final isMobile = ResponsiveLayout.isMobile(context);
 
     return Scaffold(
-      body: SingleChildScrollView(
-        padding: EdgeInsets.all(
-          isMobile ? AppSpacing.marginMobile : AppSpacing.marginDesktop,
+      appBar: AppBar(
+        title: const Text('System Settings'),
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back, color: AppColors.primary),
+          onPressed: () => context.canPop() ? context.pop() : context.go('/more'),
         ),
+      ),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: EdgeInsets.all(
+            isMobile ? AppSpacing.marginMobile : AppSpacing.marginDesktop,
+          ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -114,8 +124,9 @@ class _SettingsPageState extends State<SettingsPage> {
           ],
         ),
       ),
-    );
-  }
+    ),
+  );
+}
 
   Widget _buildRoleSwitcher(BuildContext context) {
     return AppCard(

@@ -1,12 +1,15 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 import '../../../../core/utils/mock_data.dart';
+import '../../data/repositories/employee_repository.dart';
 import 'employee_event.dart';
 import 'employee_state.dart';
 
 @injectable
 class EmployeeBloc extends Bloc<EmployeeEvent, EmployeeState> {
-  EmployeeBloc() : super(EmployeeInitial()) {
+  final EmployeeRepository _repository;
+
+  EmployeeBloc(this._repository) : super(EmployeeInitial()) {
     on<LoadEmployees>(_onLoadEmployees);
     on<AddEmployeeEvent>(_onAddEmployee);
     on<UpdateEmployeeEvent>(_onUpdateEmployee);
@@ -16,102 +19,121 @@ class EmployeeBloc extends Bloc<EmployeeEvent, EmployeeState> {
     on<FilterEmployeesEvent>(_onFilterEmployees);
   }
 
-  void _onLoadEmployees(LoadEmployees event, Emitter<EmployeeState> emit) {
+  Future<void> _onLoadEmployees(LoadEmployees event, Emitter<EmployeeState> emit) async {
     emit(EmployeeLoading());
     try {
-      final list = List<Employee>.from(MockDatabase.employees);
+      final list = await _repository.getEmployees();
       emit(EmployeeLoaded(allEmployees: list, filteredEmployees: list));
     } catch (e) {
       emit(EmployeeError(e.toString()));
     }
   }
 
-  void _onAddEmployee(AddEmployeeEvent event, Emitter<EmployeeState> emit) {
+  Future<void> _onAddEmployee(AddEmployeeEvent event, Emitter<EmployeeState> emit) async {
     if (state is EmployeeLoaded) {
       final currentState = state as EmployeeLoaded;
-      MockDatabase.employees.add(event.employee);
       
-      final updatedList = List<Employee>.from(MockDatabase.employees);
-      final filtered = _applyFilters(
-        updatedList,
-        currentState.searchQuery,
-        currentState.statusFilter,
-        currentState.branchFilter,
-      );
-
-      emit(currentState.copyWith(
-        allEmployees: updatedList,
-        filteredEmployees: filtered,
-      ));
-    }
-  }
-
-  void _onUpdateEmployee(UpdateEmployeeEvent event, Emitter<EmployeeState> emit) {
-    if (state is EmployeeLoaded) {
-      final currentState = state as EmployeeLoaded;
-      final idx = MockDatabase.employees.indexWhere((e) => e.id == event.employee.id);
-      if (idx != -1) {
-        MockDatabase.employees[idx] = event.employee;
-      }
-
-      final updatedList = List<Employee>.from(MockDatabase.employees);
-      final filtered = _applyFilters(
-        updatedList,
-        currentState.searchQuery,
-        currentState.statusFilter,
-        currentState.branchFilter,
-      );
-
-      emit(currentState.copyWith(
-        allEmployees: updatedList,
-        filteredEmployees: filtered,
-      ));
-    }
-  }
-
-  void _onDeleteEmployee(DeleteEmployeeEvent event, Emitter<EmployeeState> emit) {
-    if (state is EmployeeLoaded) {
-      final currentState = state as EmployeeLoaded;
-      MockDatabase.employees.removeWhere((e) => e.id == event.employeeId);
-
-      final updatedList = List<Employee>.from(MockDatabase.employees);
-      final filtered = _applyFilters(
-        updatedList,
-        currentState.searchQuery,
-        currentState.statusFilter,
-        currentState.branchFilter,
-      );
-
-      emit(currentState.copyWith(
-        allEmployees: updatedList,
-        filteredEmployees: filtered,
-      ));
-    }
-  }
-
-  void _onToggleEmployeeStatus(ToggleEmployeeStatusEvent event, Emitter<EmployeeState> emit) {
-    if (state is EmployeeLoaded) {
-      final currentState = state as EmployeeLoaded;
-      final idx = MockDatabase.employees.indexWhere((e) => e.id == event.employeeId);
-      if (idx != -1) {
-        final emp = MockDatabase.employees[idx];
-        MockDatabase.employees[idx] = emp.copyWith(
-          status: emp.status == 'Active' ? 'Disabled' : 'Active',
+      try {
+        await _repository.createEmployee(event.employee);
+        final list = await _repository.getEmployees();
+        final filtered = _applyFilters(
+          list,
+          currentState.searchQuery,
+          currentState.statusFilter,
+          currentState.branchFilter,
         );
+
+        emit(currentState.copyWith(
+          allEmployees: list,
+          filteredEmployees: filtered,
+          successMessage: 'Employee added successfully!',
+        ));
+      } catch (e) {
+        emit(currentState.copyWith(
+          errorMessage: 'Failed to add employee: ${e.toString().replaceAll('Exception: ', '')}',
+        ));
       }
+    }
+  }
 
-      final updatedList = List<Employee>.from(MockDatabase.employees);
-      final filtered = _applyFilters(
-        updatedList,
-        currentState.searchQuery,
-        currentState.statusFilter,
-        currentState.branchFilter,
-      );
+  Future<void> _onUpdateEmployee(UpdateEmployeeEvent event, Emitter<EmployeeState> emit) async {
+    if (state is EmployeeLoaded) {
+      final currentState = state as EmployeeLoaded;
+      
+      try {
+        await _repository.updateEmployee(event.employee);
+        final list = await _repository.getEmployees();
+        final filtered = _applyFilters(
+          list,
+          currentState.searchQuery,
+          currentState.statusFilter,
+          currentState.branchFilter,
+        );
 
-      emit(currentState.copyWith(
-        allEmployees: updatedList,
-        filteredEmployees: filtered,
-      ));
+        emit(currentState.copyWith(
+          allEmployees: list,
+          filteredEmployees: filtered,
+          successMessage: 'Employee profile updated!',
+        ));
+      } catch (e) {
+        emit(currentState.copyWith(
+          errorMessage: 'Failed to update employee: ${e.toString().replaceAll('Exception: ', '')}',
+        ));
+      }
+    }
+  }
+
+  Future<void> _onDeleteEmployee(DeleteEmployeeEvent event, Emitter<EmployeeState> emit) async {
+    if (state is EmployeeLoaded) {
+      final currentState = state as EmployeeLoaded;
+      
+      try {
+        await _repository.deleteEmployee(event.employeeId);
+        final list = await _repository.getEmployees();
+        final filtered = _applyFilters(
+          list,
+          currentState.searchQuery,
+          currentState.statusFilter,
+          currentState.branchFilter,
+        );
+
+        emit(currentState.copyWith(
+          allEmployees: list,
+          filteredEmployees: filtered,
+          successMessage: 'Employee profile deleted!',
+        ));
+      } catch (e) {
+        emit(currentState.copyWith(
+          errorMessage: 'Failed to delete employee: ${e.toString().replaceAll('Exception: ', '')}',
+        ));
+      }
+    }
+  }
+
+  Future<void> _onToggleEmployeeStatus(ToggleEmployeeStatusEvent event, Emitter<EmployeeState> emit) async {
+    if (state is EmployeeLoaded) {
+      final currentState = state as EmployeeLoaded;
+      
+      try {
+        await _repository.toggleEmployeeStatus(event.employeeId);
+        final list = await _repository.getEmployees();
+        final filtered = _applyFilters(
+          list,
+          currentState.searchQuery,
+          currentState.statusFilter,
+          currentState.branchFilter,
+        );
+
+        emit(currentState.copyWith(
+          allEmployees: list,
+          filteredEmployees: filtered,
+          successMessage: 'Employee status changed!',
+        ));
+      } catch (e) {
+        emit(currentState.copyWith(
+          errorMessage: 'Failed to toggle status: ${e.toString().replaceAll('Exception: ', '')}',
+        ));
+      }
     }
   }
 

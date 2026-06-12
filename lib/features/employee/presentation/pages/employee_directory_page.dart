@@ -19,7 +19,29 @@ class EmployeeDirectoryPage extends StatelessWidget {
     return BlocProvider(
       create: (_) => getIt<EmployeeBloc>()..add(LoadEmployees()),
       child: Scaffold(
-        body: const EmployeeDirectoryView(),
+        body: BlocListener<EmployeeBloc, EmployeeState>(
+          listener: (context, state) {
+            if (state is EmployeeLoaded) {
+              if (state.successMessage != null) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(state.successMessage!),
+                    backgroundColor: AppColors.secondary,
+                  ),
+                );
+              }
+              if (state.errorMessage != null) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(state.errorMessage!),
+                    backgroundColor: AppColors.error,
+                  ),
+                );
+              }
+            }
+          },
+          child: const EmployeeDirectoryView(),
+        ),
         floatingActionButton: ResponsiveLayout.isMobile(context)
             ? BlocBuilder<EmployeeBloc, EmployeeState>(
                 builder: (context, state) {
@@ -280,6 +302,7 @@ class EmployeeDirectoryView extends StatelessWidget {
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Row(
             children: [
@@ -326,55 +349,62 @@ class EmployeeDirectoryView extends StatelessWidget {
               ),
             ],
           ),
-          const Spacer(),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('DEPARTMENT', style: TextStyle(fontSize: 9.sp, color: AppColors.outline)),
-                  Text(emp.department, style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.bold, color: AppColors.primary)),
-                ],
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text('BRANCH', style: TextStyle(fontSize: 9.sp, color: AppColors.outline)),
-                  Text(branchName, style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.bold, color: AppColors.primary)),
-                ],
-              ),
-            ],
-          ),
-          SizedBox(height: AppSpacing.sm),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Container(
-                padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
-                decoration: BoxDecoration(
-                  color: emp.status == 'Active'
-                      ? AppColors.secondaryContainer.withOpacity(0.2)
-                      : AppColors.errorContainer.withOpacity(0.2),
-                  borderRadius: BorderRadius.circular(AppRadius.full),
+          Padding(
+            padding: EdgeInsets.only(top: 12.h),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('DEPARTMENT', style: TextStyle(fontSize: 9.sp, color: AppColors.outline)),
+                        Text(emp.department, style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.bold, color: AppColors.primary)),
+                      ],
+                    ),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Text('BRANCH', style: TextStyle(fontSize: 9.sp, color: AppColors.outline)),
+                        Text(branchName, style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.bold, color: AppColors.primary)),
+                      ],
+                    ),
+                  ],
                 ),
-                child: Text(
-                  emp.status,
-                  style: TextStyle(
-                    fontSize: 11.sp,
-                    fontWeight: FontWeight.bold,
-                    color: emp.status == 'Active' ? AppColors.onSecondaryContainer : AppColors.onErrorContainer,
-                  ),
+                SizedBox(height: AppSpacing.sm),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Container(
+                      padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
+                      decoration: BoxDecoration(
+                        color: emp.status == 'Active'
+                            ? AppColors.secondaryContainer.withOpacity(0.2)
+                            : AppColors.errorContainer.withOpacity(0.2),
+                        borderRadius: BorderRadius.circular(AppRadius.full),
+                      ),
+                      child: Text(
+                        emp.status,
+                        style: TextStyle(
+                          fontSize: 11.sp,
+                          fontWeight: FontWeight.bold,
+                          color: emp.status == 'Active' ? AppColors.onSecondaryContainer : AppColors.onErrorContainer,
+                        ),
+                      ),
+                    ),
+                    Row(
+                      children: [
+                        Icon(Icons.star, color: AppColors.secondary, size: 14.sp),
+                        SizedBox(width: 2.w),
+                        Text('${emp.rating}', style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.bold)),
+                      ],
+                    ),
+                  ],
                 ),
-              ),
-              Row(
-                children: [
-                  Icon(Icons.star, color: AppColors.secondary, size: 14.sp),
-                  SizedBox(width: 2.w),
-                  Text('${emp.rating}', style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.bold)),
-                ],
-              ),
-            ],
+              ],
+            ),
           ),
         ],
       ),
@@ -459,7 +489,7 @@ class _AddEditEmployeeDialogState extends State<AddEditEmployeeDialog> {
                 SizedBox(height: AppSpacing.sm),
                 AppTextField(
                   labelText: 'Email Address',
-                  hintText: 'e.g. john.d@edustaff.edu',
+                  hintText: 'e.g. john.d@karmsetu.com',
                   controller: _emailController,
                   validator: (val) => val == null || val.isEmpty ? 'Required' : null,
                 ),

@@ -21,7 +21,7 @@ Future<void> savePayslipPdf(Employee emp, Map<String, double> calc) async {
                 mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
                 children: [
                   pw.Text(
-                    'EDUSTAFF ADMIN PORTAL',
+                    'KARMSETU ADMIN PORTAL',
                     style: pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold, color: PdfColors.black),
                   ),
                   pw.Text(

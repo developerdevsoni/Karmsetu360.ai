@@ -4,11 +4,39 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/mock_data.dart';
+import '../../../../services/injection.dart';
 import '../../../../shared/widgets/custom_widgets.dart';
 import '../../../../shared/widgets/responsive_layout.dart';
+import '../../../employee/data/repositories/employee_repository.dart';
+import '../../../attendance/data/repositories/attendance_repository.dart';
+import '../../../leave/data/repositories/leave_repository.dart';
 
-class DashboardPage extends StatelessWidget {
+class DashboardPage extends StatefulWidget {
   const DashboardPage({super.key});
+
+  @override
+  State<DashboardPage> createState() => _DashboardPageState();
+}
+
+class _DashboardPageState extends State<DashboardPage> {
+  @override
+  void initState() {
+    super.initState();
+    _syncDashboardData();
+  }
+
+  Future<void> _syncDashboardData() async {
+    try {
+      await Future.wait([
+        getIt<EmployeeRepository>().getEmployees(),
+        getIt<AttendanceRepository>().getLogs(),
+        getIt<LeaveRepository>().getLeaves(),
+      ]);
+      if (mounted) {
+        setState(() {});
+      }
+    } catch (_) {}
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -98,6 +126,7 @@ class DashboardPage extends StatelessWidget {
                           icon: Icons.group,
                           iconColor: AppColors.primary,
                           iconBgColor: AppColors.surfaceContainerHighest,
+                          onTap: () => context.go('/employees'),
                         ),
                       ),
                       SizedBox(width: AppSpacing.sm),
@@ -111,6 +140,7 @@ class DashboardPage extends StatelessWidget {
                           iconColor: AppColors.onSecondaryContainer,
                           iconBgColor: AppColors.secondaryContainer,
                           borderLeftColor: AppColors.secondaryContainer,
+                          onTap: () => context.go('/attendance'),
                         ),
                       ),
                     ],
@@ -127,6 +157,7 @@ class DashboardPage extends StatelessWidget {
                           icon: Icons.error_outline,
                           iconColor: AppColors.error,
                           iconBgColor: AppColors.errorContainer,
+                          onTap: () => context.go('/attendance'),
                         ),
                       ),
                       SizedBox(width: AppSpacing.sm),
@@ -142,6 +173,7 @@ class DashboardPage extends StatelessWidget {
                           backgroundColor: AppColors.primaryContainer,
                           textColor: Colors.white,
                           iconBoxShadow: false,
+                          onTap: () => context.push('/payroll'),
                         ),
                       ),
                     ],
@@ -164,6 +196,7 @@ class DashboardPage extends StatelessWidget {
                     icon: Icons.group,
                     iconColor: AppColors.primary,
                     iconBgColor: AppColors.surfaceContainerHighest,
+                    onTap: () => context.go('/employees'),
                   ),
                   _buildMetricCard(
                     context,
@@ -174,6 +207,7 @@ class DashboardPage extends StatelessWidget {
                     iconColor: AppColors.onSecondaryContainer,
                     iconBgColor: AppColors.secondaryContainer,
                     borderLeftColor: AppColors.secondaryContainer,
+                    onTap: () => context.go('/attendance'),
                   ),
                   _buildMetricCard(
                     context,
@@ -183,6 +217,7 @@ class DashboardPage extends StatelessWidget {
                     icon: Icons.error,
                     iconColor: AppColors.error,
                     iconBgColor: AppColors.errorContainer,
+                    onTap: () => context.go('/attendance'),
                   ),
                   _buildMetricCard(
                     context,
@@ -194,45 +229,18 @@ class DashboardPage extends StatelessWidget {
                     iconBgColor: Colors.white10,
                     backgroundColor: AppColors.primaryContainer,
                     textColor: Colors.white,
+                    onTap: () => context.push('/payroll'),
                   ),
                 ],
               ),
             ),
             SizedBox(height: AppSpacing.lg),
 
-            // Middle Section: Charts & Activities
-            ResponsiveLayout(
-              mobile: Column(
-                children: [
-                  _buildChartCard(context),
-                  SizedBox(height: AppSpacing.lg),
-                  _buildActivityCard(context),
-                ],
-              ),
-              desktop: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    flex: 7,
-                    child: _buildChartCard(context),
-                  ),
-                  SizedBox(width: AppSpacing.gutter),
-                  Expanded(
-                    flex: 5,
-                    child: _buildActivityCard(context),
-                  ),
-                ],
-              ),
-            ),
-            SizedBox(height: AppSpacing.lg),
-
-            // Bottom Section: Performers, Actions & Quick Stats
+            // Main Content Section: Quick Actions & Quick Stats
             ResponsiveLayout(
               mobile: Column(
                 children: [
                   _buildQuickActions(context),
-                  SizedBox(height: AppSpacing.lg),
-                  _buildTopPerformers(context),
                   SizedBox(height: AppSpacing.lg),
                   _buildQuickStats(context, pendingLeaves, onLeaveTodayCount),
                 ],
@@ -241,17 +249,12 @@ class DashboardPage extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(
-                    flex: 3,
+                    flex: 6,
                     child: _buildQuickActions(context),
                   ),
                   SizedBox(width: AppSpacing.gutter),
                   Expanded(
                     flex: 6,
-                    child: _buildTopPerformers(context),
-                  ),
-                  SizedBox(width: AppSpacing.gutter),
-                  Expanded(
-                    flex: 3,
                     child: _buildQuickStats(context, pendingLeaves, onLeaveTodayCount),
                   ),
                 ],
@@ -275,8 +278,9 @@ class DashboardPage extends StatelessWidget {
     Color? backgroundColor,
     Color? textColor,
     bool iconBoxShadow = true,
+    VoidCallback? onTap,
   }) {
-    return AppCard(
+    final card = AppCard(
       color: backgroundColor,
       padding: EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.md),
       border: borderLeftColor != null
@@ -289,6 +293,7 @@ class DashboardPage extends StatelessWidget {
           : null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -312,184 +317,43 @@ class DashboardPage extends StatelessWidget {
                 ),
             ],
           ),
-          const Spacer(),
-          Text(
-            title,
-            style: TextStyle(
-              fontSize: 10.sp,
-              fontWeight: FontWeight.w600,
-              letterSpacing: 0.5,
-              color: textColor?.withOpacity(0.7) ?? AppColors.textOnSurfaceVariant,
-            ),
-          ),
-          SizedBox(height: 2.h),
-          Text(
-            value,
-            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: textColor ?? AppColors.primary,
-                ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildChartCard(BuildContext context) {
-    return AppCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Attendance Analytics',
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
-                  ),
-                  Text(
-                    'Weekly engagement and trend analysis',
-                    style: TextStyle(fontSize: 12.sp, color: AppColors.textOnSurfaceVariant),
-                  ),
-                ],
-              ),
-              Container(
-                padding: EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
-                decoration: BoxDecoration(
-                  color: AppColors.surfaceContainerLow,
-                  borderRadius: BorderRadius.circular(AppRadius.full),
-                ),
-                child: Text(
-                  'Last 7 Days',
-                  style: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.bold, color: AppColors.primary),
-                ),
-              ),
-            ],
-          ),
-          SizedBox(height: AppSpacing.lg),
-          // Custom Drawn Simple Weekly Chart
-          SizedBox(
-            height: 180.h,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              crossAxisAlignment: CrossAxisAlignment.end,
+          Padding(
+            padding: EdgeInsets.only(top: 12.h),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _buildBar('Mon', 0.85, false),
-                _buildBar('Tue', 0.92, false),
-                _buildBar('Wed', 0.78, false),
-                _buildBar('Thu', 0.88, false),
-                _buildBar('Today', 0.94, true),
-                _buildBar('Sat', 0.0, false),
-                _buildBar('Sun', 0.0, false),
+                Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: 10.sp,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 0.5,
+                    color: textColor?.withOpacity(0.7) ?? AppColors.textOnSurfaceVariant,
+                  ),
+                ),
+                SizedBox(height: 2.h),
+                Text(
+                  value,
+                  style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: textColor ?? AppColors.primary,
+                      ),
+                ),
               ],
             ),
           ),
         ],
       ),
     );
-  }
 
-  Widget _buildBar(String day, double percentage, bool isToday) {
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.end,
-      children: [
-        Expanded(
-          child: Container(
-            width: 32.w,
-            alignment: Alignment.bottomCenter,
-            decoration: BoxDecoration(
-              color: Colors.transparent,
-              borderRadius: BorderRadius.circular(AppRadius.base),
-            ),
-            child: FractionallySizedBox(
-              heightFactor: percentage,
-              child: Container(
-                width: 28.w,
-                decoration: BoxDecoration(
-                  color: isToday ? AppColors.primary : AppColors.secondaryContainer,
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.base)),
-                ),
-              ),
-            ),
-          ),
-        ),
-        SizedBox(height: 8.h),
-        Text(
-          day,
-          style: TextStyle(
-            fontSize: 11.sp,
-            fontWeight: isToday ? FontWeight.bold : FontWeight.normal,
-            color: isToday ? AppColors.primary : AppColors.textOnSurfaceVariant,
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildActivityCard(BuildContext context) {
-    return AppCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'Recent Activity',
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
-              ),
-              Icon(Icons.history, color: AppColors.textOnSurfaceVariant, size: 20.sp),
-            ],
-          ),
-          SizedBox(height: AppSpacing.md),
-          ListView.separated(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            itemCount: MockDatabase.recentActivities.length,
-            separatorBuilder: (_, __) => SizedBox(height: 16.h),
-            itemBuilder: (context, index) {
-              final act = MockDatabase.recentActivities[index];
-              return Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    padding: EdgeInsets.all(8.w),
-                    decoration: const BoxDecoration(
-                      color: AppColors.surfaceContainerLow,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(act.icon, color: AppColors.secondary, size: 16.sp),
-                  ),
-                  SizedBox(width: AppSpacing.sm),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          act.title,
-                          style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.bold, color: AppColors.primary),
-                        ),
-                        Text(
-                          act.description,
-                          style: TextStyle(fontSize: 12.sp, color: AppColors.textOnSurfaceVariant),
-                        ),
-                        Text(
-                          act.timeAgo,
-                          style: TextStyle(fontSize: 10.sp, color: AppColors.outline),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              );
-            },
-          ),
-        ],
-      ),
-    );
+    if (onTap != null) {
+      return InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppRadius.xl),
+        child: card,
+      );
+    }
+    return card;
   }
 
   Widget _buildQuickActions(BuildContext context) {
@@ -507,7 +371,7 @@ class DashboardPage extends StatelessWidget {
           physics: const NeverScrollableScrollPhysics(),
           crossAxisSpacing: AppSpacing.sm,
           mainAxisSpacing: AppSpacing.sm,
-          childAspectRatio: 1.1,
+          childAspectRatio: 2.5,
           children: [
             _buildActionBtn(
               context,
@@ -521,13 +385,13 @@ class DashboardPage extends StatelessWidget {
               icon: Icons.task_alt,
               backgroundColor: AppColors.secondaryContainer,
               iconColor: AppColors.onSecondaryContainer,
-              onTap: () => context.go('/attendance'), // We navigate to Leaves inside Attendance/Settings
+              onTap: () => context.push('/leaves'),
             ),
             _buildActionBtn(
               context,
-              label: 'Create Shift',
-              icon: Icons.schedule,
-              onTap: () => context.go('/shifts'),
+              label: 'Announcement Center',
+              icon: Icons.campaign_outlined,
+              onTap: () => context.push('/announcements'),
             ),
             _buildActionBtn(
               context,
@@ -536,7 +400,7 @@ class DashboardPage extends StatelessWidget {
               backgroundColor: AppColors.primary,
               iconColor: Colors.white70,
               textColor: Colors.white,
-              onTap: () => context.go('/payroll'),
+              onTap: () => context.push('/payroll'),
             ),
           ],
         ),
@@ -557,145 +421,31 @@ class DashboardPage extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(AppRadius.xl),
       child: Ink(
+        padding: EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 8.h),
         decoration: BoxDecoration(
           color: backgroundColor ?? AppColors.surfaceContainerLow,
           borderRadius: BorderRadius.circular(AppRadius.xl),
           boxShadow: AppShadows.level2,
         ),
-        child: Column(
+        child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, color: iconColor ?? AppColors.primary, size: 24.sp),
-            SizedBox(height: 8.h),
-            Text(
-              label,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 12.sp,
-                fontWeight: FontWeight.bold,
-                color: textColor ?? AppColors.primary,
+            Icon(icon, color: iconColor ?? AppColors.primary, size: 20.sp),
+            SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: Text(
+                label,
+                style: TextStyle(
+                  fontSize: 12.sp,
+                  fontWeight: FontWeight.bold,
+                  color: textColor ?? AppColors.primary,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildTopPerformers(BuildContext context) {
-    // Top 3 employees rated highest
-    final topPerformers = MockDatabase.employees.toList()
-      ..sort((a, b) => b.rating.compareTo(a.rating));
-    final displayPerformers = topPerformers.take(3).toList();
-
-    return AppCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'Top Performing Employees',
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
-              ),
-              TextButton(
-                onPressed: () => context.go('/employees'),
-                child: Text(
-                  'VIEW ALL',
-                  style: TextStyle(fontSize: 11.sp, color: AppColors.secondary, fontWeight: FontWeight.bold),
-                ),
-              ),
-            ],
-          ),
-          SizedBox(height: AppSpacing.sm),
-          Table(
-            columnWidths: const {
-              0: FlexColumnWidth(3),
-              1: FlexColumnWidth(2),
-              2: FlexColumnWidth(1.5),
-            },
-            defaultVerticalAlignment: TableCellVerticalAlignment.middle,
-            children: [
-              TableRow(
-                decoration: const BoxDecoration(
-                  border: Border(bottom: BorderSide(color: AppColors.outlineVariant, width: 0.5)),
-                ),
-                children: [
-                  TableCell(
-                    child: Padding(
-                      padding: EdgeInsets.symmetric(vertical: 8.h),
-                      child: Text(
-                        'Name',
-                        style: TextStyle(fontSize: 11.sp, fontWeight: FontWeight.bold, color: AppColors.textOnSurfaceVariant),
-                      ),
-                    ),
-                  ),
-                  TableCell(
-                    child: Text(
-                      'Department',
-                      style: TextStyle(fontSize: 11.sp, fontWeight: FontWeight.bold, color: AppColors.textOnSurfaceVariant),
-                    ),
-                  ),
-                  TableCell(
-                    child: Text(
-                      'Score',
-                      style: TextStyle(fontSize: 11.sp, fontWeight: FontWeight.bold, color: AppColors.textOnSurfaceVariant),
-                    ),
-                  ),
-                ],
-              ),
-              ...displayPerformers.map(
-                (emp) => TableRow(
-                  decoration: const BoxDecoration(
-                    border: Border(bottom: BorderSide(color: Color(0x1F747878), width: 0.5)),
-                  ),
-                  children: [
-                    TableCell(
-                      child: Padding(
-                        padding: EdgeInsets.symmetric(vertical: 12.h),
-                        child: Row(
-                          children: [
-                            CircleAvatar(
-                              radius: 14.r,
-                              backgroundImage: NetworkImage(emp.avatarUrl),
-                            ),
-                            SizedBox(width: AppSpacing.base),
-                            Expanded(
-                              child: Text(
-                                emp.name,
-                                style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.bold, color: AppColors.primary),
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    TableCell(
-                      child: Text(
-                        emp.department,
-                        style: TextStyle(fontSize: 13.sp, color: AppColors.textOnSurfaceVariant),
-                      ),
-                    ),
-                    TableCell(
-                      child: Row(
-                        children: [
-                          Icon(Icons.star, color: AppColors.secondary, size: 14.sp),
-                          SizedBox(width: 2.w),
-                          Text(
-                            '${emp.rating}',
-                            style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.bold, color: AppColors.primary),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ],
       ),
     );
   }
@@ -709,6 +459,7 @@ class DashboardPage extends StatelessWidget {
           title: 'ACTIVE BRANCHES',
           value: '${MockDatabase.branches.length} Units',
           color: AppColors.surfaceContainerHighest,
+          onTap: () => context.push('/branches'),
         ),
         SizedBox(height: AppSpacing.sm),
         _buildStatTile(
@@ -718,6 +469,7 @@ class DashboardPage extends StatelessWidget {
           value: '$pendingLeaves Pending',
           color: AppColors.secondaryContainer,
           iconColor: AppColors.onSecondaryContainer,
+          onTap: () => context.push('/leaves'),
         ),
         SizedBox(height: AppSpacing.sm),
         _buildStatTile(
@@ -726,6 +478,7 @@ class DashboardPage extends StatelessWidget {
           title: 'ON LEAVE TODAY',
           value: '$onLeaveCount Staff',
           color: AppColors.surfaceContainer,
+          onTap: () => context.push('/on-leave-today'),
         ),
       ],
     );
@@ -738,8 +491,9 @@ class DashboardPage extends StatelessWidget {
     required String value,
     required Color color,
     Color? iconColor,
+    VoidCallback? onTap,
   }) {
-    return AppCard(
+    final card = AppCard(
       padding: EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 12.h),
       child: Row(
         children: [
@@ -770,5 +524,14 @@ class DashboardPage extends StatelessWidget {
         ],
       ),
     );
+
+    if (onTap != null) {
+      return InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppRadius.xl),
+        child: card,
+      );
+    }
+    return card;
   }
 }

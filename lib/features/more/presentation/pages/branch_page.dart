@@ -49,7 +49,7 @@ class _BranchPageState extends State<BranchPage> {
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back, color: AppColors.primary),
-          onPressed: () => context.go('/more'),
+          onPressed: () => context.canPop() ? context.pop() : context.go('/more'),
         ),
       ),
       body: SingleChildScrollView(

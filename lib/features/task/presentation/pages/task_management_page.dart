@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/mock_data.dart' as mock;
 import '../../../../shared/widgets/custom_widgets.dart';
 import '../../../../shared/widgets/responsive_layout.dart';
+import '../../../../services/injection.dart';
 import '../../data/models/task_model.dart';
 import '../bloc/task_bloc.dart';
 import '../bloc/task_event.dart';
@@ -25,7 +25,7 @@ class _TaskManagementPageState extends State<TaskManagementPage> {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => TaskBloc(context.read())..add(LoadTasks()),
+      create: (_) => getIt<TaskBloc>()..add(LoadTasks()),
       child: const TaskManagementView(),
     );
   }
@@ -63,10 +63,7 @@ class TaskManagementView extends StatelessWidget {
             title: const Text('Task Management'),
             backgroundColor: Colors.transparent,
             elevation: 0,
-            leading: IconButton(
-              icon: const Icon(Icons.arrow_back, color: AppColors.primary),
-              onPressed: () => context.go('/more'),
-            ),
+            automaticallyImplyLeading: false,
           ),
           floatingActionButton: FloatingActionButton.extended(
             onPressed: () => _showAssignTaskDialog(context),
@@ -327,11 +324,15 @@ class TaskManagementView extends StatelessWidget {
           ),
           SizedBox(height: AppSpacing.sm),
 
-          // Row: Due Date and Task quick transitions
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          // Wrap: Due Date and Task quick transitions
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8.w,
+            runSpacing: 4.h,
             children: [
               Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(
                     Icons.calendar_today_outlined,

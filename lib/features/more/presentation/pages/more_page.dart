@@ -80,12 +80,12 @@ class MorePage extends StatelessWidget {
                   SizedBox(height: AppSpacing.sm),
                   _buildMenuCard(
                     context,
-                    title: 'Task Management',
-                    desc: 'Assign duties, check progress logs, and manage employee checklists.',
-                    icon: Icons.assignment_outlined,
+                    title: 'Payroll Management',
+                    desc: 'Manage payroll records, review salary distributions, and approve payslips.',
+                    icon: Icons.payments_outlined,
                     color: AppColors.secondaryContainer,
                     iconColor: AppColors.onSecondaryContainer,
-                    routePath: '/tasks',
+                    routePath: '/payroll',
                   ),
                   SizedBox(height: AppSpacing.sm),
                   _buildMenuCard(
@@ -185,12 +185,12 @@ class MorePage extends StatelessWidget {
                         flex: 12,
                         child: _buildMenuCard(
                           context,
-                          title: 'Task Management',
-                          desc: 'Assign duties, check progress logs, and manage employee checklists.',
-                          icon: Icons.assignment_outlined,
+                          title: 'Payroll Management',
+                          desc: 'Manage payroll records, review salary distributions, and approve payslips.',
+                          icon: Icons.payments_outlined,
                           color: AppColors.secondaryContainer,
                           iconColor: AppColors.onSecondaryContainer,
-                          routePath: '/tasks',
+                          routePath: '/payroll',
                         ),
                       ),
                     ],
@@ -270,7 +270,7 @@ class MorePage extends StatelessWidget {
     Color? descColor,
   }) {
     return InkWell(
-      onTap: () => context.go(routePath),
+      onTap: () => context.push(routePath),
       borderRadius: BorderRadius.circular(AppRadius.xl),
       child: Ink(
         decoration: BoxDecoration(

@@ -3,8 +3,11 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/mock_data.dart';
+import '../../../../services/injection.dart';
 import '../../../../shared/widgets/custom_widgets.dart';
+import 'package:go_router/go_router.dart';
 import '../../../../shared/widgets/responsive_layout.dart';
+import '../../data/repositories/leave_repository.dart';
 
 class LeaveManagementPage extends StatefulWidget {
   const LeaveManagementPage({super.key});
@@ -15,49 +18,68 @@ class LeaveManagementPage extends StatefulWidget {
 
 class _LeaveManagementPageState extends State<LeaveManagementPage> with SingleTickerProviderStateMixin {
   late TabController _tabController;
-  final List<LeaveRequest> _leaves = List.from(MockDatabase.leaveRequests);
+  List<LeaveRequest> _leaves = [];
+  bool _isLoading = false;
 
   @override
   void initState() {
     super.initState();
     _tabController = TabController(length: 3, vsync: this);
+    _loadLeaves();
   }
 
-  void _handleDecision(String id, String newStatus) {
-    setState(() {
-      final idx = _leaves.indexWhere((l) => l.id == id);
-      if (idx != -1) {
-        final updated = _leaves[idx].copyWith(status: newStatus);
-        _leaves[idx] = updated;
-        // Synchronize with database
-        final dbIdx = MockDatabase.leaveRequests.indexWhere((l) => l.id == id);
-        if (dbIdx != -1) {
-          MockDatabase.leaveRequests[dbIdx] = updated;
-        }
-
-        // Also update attendance log state if approved
-        if (newStatus == 'Approved') {
-          final req = updated;
-          final emp = MockDatabase.employees.firstWhere((e) => e.id == req.employeeId, orElse: () => MockDatabase.employees.first);
-          final attendanceEntry = AttendanceRecord(
-            id: 'att_leave_${req.id}',
-            employeeId: req.employeeId,
-            employeeName: req.employeeName,
-            department: emp.department,
-            date: req.startDate,
-            status: 'On Leave',
-          );
-          MockDatabase.attendanceRecords.add(attendanceEntry);
-        }
+  Future<void> _loadLeaves() async {
+    setState(() => _isLoading = true);
+    try {
+      final list = await getIt<LeaveRepository>().getLeaves();
+      setState(() {
+        _leaves = list;
+        _isLoading = false;
+      });
+    } catch (e) {
+      setState(() => _isLoading = false);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Failed to load leaves: ${e.toString().replaceAll('Exception: ', '')}'),
+            backgroundColor: AppColors.error,
+          ),
+        );
       }
-    });
+    }
+  }
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Leave request marked as $newStatus.'),
-        backgroundColor: newStatus == 'Approved' ? AppColors.secondary : AppColors.error,
-      ),
-    );
+  void _handleDecision(String id, String newStatus) async {
+    setState(() => _isLoading = true);
+    try {
+      final actionStr = newStatus == 'Approved' ? 'APPROVED' : 'REJECTED';
+      await getIt<LeaveRepository>().processLeave(id, actionStr, 'Processed by Admin');
+      
+      final list = await getIt<LeaveRepository>().getLeaves();
+      setState(() {
+        _leaves = list;
+        _isLoading = false;
+      });
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Leave request marked as $newStatus.'),
+            backgroundColor: newStatus == 'Approved' ? AppColors.secondary : AppColors.error,
+          ),
+        );
+      }
+    } catch (e) {
+      setState(() => _isLoading = false);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Failed to update leave request: ${e.toString().replaceAll('Exception: ', '')}'),
+            backgroundColor: AppColors.error,
+          ),
+        );
+      }
+    }
   }
 
   @override
@@ -67,52 +89,82 @@ class _LeaveManagementPageState extends State<LeaveManagementPage> with SingleTi
     // Calculate pending count dynamically
     final pendingCount = _leaves.where((l) => l.status == 'Pending').length;
 
+    final showAppBar = context.canPop();
+
     return Scaffold(
-      body: Padding(
-        padding: EdgeInsets.all(
-          isMobile ? AppSpacing.marginMobile : AppSpacing.marginDesktop,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Header Title
-            Text(
-              'Leave Management',
-              style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold),
-            ),
-            Text(
-              'Review staff time-off applications and define leave policies.',
-              style: TextStyle(fontSize: 12.sp, color: AppColors.textOnSurfaceVariant),
-            ),
-            SizedBox(height: AppSpacing.md),
+      appBar: showAppBar
+          ? AppBar(
+              backgroundColor: Colors.transparent,
+              elevation: 0,
+              leading: IconButton(
+                icon: const Icon(Icons.arrow_back, color: AppColors.primary),
+                onPressed: () => context.pop(),
+              ),
+            )
+          : null,
+      body: SafeArea(
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: isMobile
+                ? AppSpacing.marginMobile
+                : AppSpacing.marginDesktop,
+            vertical: isMobile
+                ? AppSpacing.marginMobile
+                : AppSpacing.marginDesktop,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Header Title
+              Text(
+                'Leave Management',
+                style: Theme.of(context)
+                    .textTheme
+                    .headlineMedium
+                    ?.copyWith(fontWeight: FontWeight.bold),
+              ),
+              Text(
+                'Review staff time-off applications and define leave policies.',
+                style: TextStyle(
+                  fontSize: 12.sp,
+                  color: AppColors.textOnSurfaceVariant,
+                ),
+              ),
+              SizedBox(height: AppSpacing.md),
 
-            // Tabs Bar
-            TabBar(
-              controller: _tabController,
-              labelColor: AppColors.primary,
-              unselectedLabelColor: AppColors.textOnSurfaceVariant,
-              indicatorColor: AppColors.secondary,
-              indicatorWeight: 3.h,
-              tabs: const [
-                Tab(text: 'Pending'),
-                Tab(text: 'Approved'),
-                Tab(text: 'Rejected'),
-              ],
-            ),
-            SizedBox(height: AppSpacing.lg),
-
-            // Tab Content
-            Expanded(
-              child: TabBarView(
+              TabBar(
                 controller: _tabController,
-                children: [
-                  _buildLeaveGrid(context, 'Pending', pendingCount),
-                  _buildLeaveGrid(context, 'Approved', pendingCount),
-                  _buildLeaveGrid(context, 'Rejected', pendingCount),
+                labelColor: AppColors.primary,
+                unselectedLabelColor:
+                AppColors.textOnSurfaceVariant,
+                indicatorColor: AppColors.secondary,
+                indicatorWeight: 3.h,
+                tabs: const [
+                  Tab(text: 'Pending'),
+                  Tab(text: 'Approved'),
+                  Tab(text: 'Rejected'),
                 ],
               ),
-            ),
-          ],
+
+              SizedBox(height: AppSpacing.lg),
+
+              Expanded(
+                child: _isLoading && _leaves.isEmpty
+                    ? const LoadingWidget()
+                    : TabBarView(
+                  controller: _tabController,
+                  children: [
+                    _buildLeaveGrid(
+                        context, 'Pending', pendingCount),
+                    _buildLeaveGrid(
+                        context, 'Approved', pendingCount),
+                    _buildLeaveGrid(
+                        context, 'Rejected', pendingCount),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -172,6 +224,7 @@ class _LeaveManagementPageState extends State<LeaveManagementPage> with SingleTi
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -215,92 +268,107 @@ class _LeaveManagementPageState extends State<LeaveManagementPage> with SingleTi
               ),
             ],
           ),
-          const Spacer(),
-          Row(
-            children: [
-              Icon(Icons.calendar_month_outlined, size: 16.sp, color: AppColors.textOnSurfaceVariant),
-              SizedBox(width: 4.w),
-              Text(
-                '$startStr - $endStr (${req.days} Days)',
-                style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.bold, color: AppColors.primary),
-              ),
-            ],
-          ),
-          SizedBox(height: 6.h),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(Icons.chat_bubble_outline, size: 16.sp, color: AppColors.outline),
-              SizedBox(width: 6.w),
-              Expanded(
-                child: Text(
-                  '"${req.reason}"',
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 12.sp, fontStyle: FontStyle.italic, color: AppColors.textOnSurfaceVariant),
-                ),
-              ),
-            ],
-          ),
-          if (isPending) ...[
-            const Spacer(),
-            Row(
+          Padding(
+            padding: EdgeInsets.only(top: 12.h),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: () => _handleDecision(req.id, 'Rejected'),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: AppColors.primary,
-                      side: const BorderSide(color: AppColors.outline),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.base)),
+                Row(
+                  children: [
+                    Icon(Icons.calendar_month_outlined, size: 16.sp, color: AppColors.textOnSurfaceVariant),
+                    SizedBox(width: 4.w),
+                    Text(
+                      '$startStr - $endStr (${req.days} Days)',
+                      style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.bold, color: AppColors.primary),
                     ),
-                    child: Text('Reject', style: TextStyle(fontSize: 12.sp)),
-                  ),
+                  ],
                 ),
-                SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: ElevatedButton(
-                    onPressed: () => _handleDecision(req.id, 'Approved'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.secondaryContainer,
-                      foregroundColor: AppColors.onSecondaryContainer,
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.base)),
+                SizedBox(height: 6.h),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(Icons.chat_bubble_outline, size: 16.sp, color: AppColors.outline),
+                    SizedBox(width: 6.w),
+                    Expanded(
+                      child: Text(
+                        '"${req.reason}"',
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 12.sp, fontStyle: FontStyle.italic, color: AppColors.textOnSurfaceVariant),
+                      ),
                     ),
-                    child: Text('Approve', style: TextStyle(fontSize: 12.sp)),
-                  ),
+                  ],
                 ),
+                SizedBox(height: 12.h),
+                if (isPending)
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton(
+                          onPressed: () async {
+                            final processed = await context.push('/leave-action', extra: req);
+                            if (processed == true) {
+                              _loadLeaves();
+                            }
+                          },
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: AppColors.primary,
+                            side: const BorderSide(color: AppColors.outline),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.base)),
+                          ),
+                          child: Text('Review / Reject', style: TextStyle(fontSize: 12.sp)),
+                        ),
+                      ),
+                      SizedBox(width: AppSpacing.sm),
+                      Expanded(
+                        child: ElevatedButton(
+                          onPressed: () async {
+                            final processed = await context.push('/leave-action', extra: req);
+                            if (processed == true) {
+                              _loadLeaves();
+                            }
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.secondaryContainer,
+                            foregroundColor: AppColors.onSecondaryContainer,
+                            elevation: 0,
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.base)),
+                          ),
+                          child: Text('Review / Approve', style: TextStyle(fontSize: 12.sp)),
+                        ),
+                      ),
+                    ],
+                  )
+                else
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        'Decision recorded',
+                        style: TextStyle(fontSize: 11.sp, color: AppColors.outline),
+                      ),
+                      Container(
+                        padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
+                        decoration: BoxDecoration(
+                          color: req.status == 'Approved'
+                              ? AppColors.secondaryContainer.withOpacity(0.15)
+                              : AppColors.errorContainer.withOpacity(0.15),
+                          borderRadius: BorderRadius.circular(AppRadius.full),
+                        ),
+                        child: Text(
+                          req.status,
+                          style: TextStyle(
+                            fontSize: 11.sp,
+                            fontWeight: FontWeight.bold,
+                            color: req.status == 'Approved' ? AppColors.onSecondaryContainer : AppColors.error,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
               ],
             ),
-          ] else ...[
-            const Spacer(),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  'Decision recorded',
-                  style: TextStyle(fontSize: 11.sp, color: AppColors.outline),
-                ),
-                Container(
-                  padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
-                  decoration: BoxDecoration(
-                    color: req.status == 'Approved'
-                        ? AppColors.secondaryContainer.withOpacity(0.15)
-                        : AppColors.errorContainer.withOpacity(0.15),
-                    borderRadius: BorderRadius.circular(AppRadius.full),
-                  ),
-                  child: Text(
-                    req.status,
-                    style: TextStyle(
-                      fontSize: 11.sp,
-                      fontWeight: FontWeight.bold,
-                      color: req.status == 'Approved' ? AppColors.onSecondaryContainer : AppColors.error,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ],
+          ),
         ],
       ),
     );

@@ -19,7 +19,29 @@ class AttendanceDashboardPage extends StatelessWidget {
     return BlocProvider(
       create: (_) => getIt<AttendanceBloc>()..add(LoadAttendanceLogs()),
       child: Scaffold(
-        body: const AttendanceView(),
+        body: BlocListener<AttendanceBloc, AttendanceState>(
+          listener: (context, state) {
+            if (state is AttendanceLoaded) {
+              if (state.successMessage != null) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(state.successMessage!),
+                    backgroundColor: AppColors.secondary,
+                  ),
+                );
+              }
+              if (state.errorMessage != null) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(state.errorMessage!),
+                    backgroundColor: AppColors.error,
+                  ),
+                );
+              }
+            }
+          },
+          child: const AttendanceView(),
+        ),
         floatingActionButton: ResponsiveLayout.isMobile(context)
             ? BlocBuilder<AttendanceBloc, AttendanceState>(
                 builder: (context, state) {

@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import '../../../../core/network/api_client.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../services/injection.dart';
 import '../../../../shared/widgets/custom_widgets.dart';
 import '../../../../shared/widgets/responsive_layout.dart';
 
@@ -15,24 +17,51 @@ class LoginPage extends StatefulWidget {
 }
 
 class _LoginPageState extends State<LoginPage> {
-  final _emailController = TextEditingController(text: 'admin@edustaff.edu');
-  final _passwordController = TextEditingController(text: 'password123');
+  final _emailController = TextEditingController(text: 'superadmin@karmsetu.com');
+  final _passwordController = TextEditingController(text: 'SuperSecureAdmin123!');
   bool _rememberMe = true;
   bool _isLoading = false;
 
   void _handleLogin() async {
     setState(() => _isLoading = true);
-    // Simulate API delay
-    await Future.delayed(const Duration(milliseconds: 1500));
     
-    // Save state
-    const storage = FlutterSecureStorage();
-    await storage.write(key: 'auth_token', value: 'dummy_token');
-    await storage.write(key: 'auth_role', value: 'Super Admin'); // Default role
-    
-    if (mounted) {
-      setState(() => _isLoading = false);
-      context.go('/dashboard');
+    try {
+      final response = await getIt<ApiClient>().post(
+        '/auth/login',
+        data: {
+          'email': _emailController.text,
+          'password': _passwordController.text,
+        },
+      );
+
+      if (response.statusCode == 200 && response.data != null && response.data['success'] == true) {
+        final data = response.data['data'];
+        final accessToken = data['accessToken'];
+        final refreshToken = data['refreshToken'];
+        final role = data['user']['role'] ?? 'Super Admin';
+
+        const storage = FlutterSecureStorage();
+        await storage.write(key: 'auth_token', value: accessToken);
+        await storage.write(key: 'refresh_token', value: refreshToken);
+        await storage.write(key: 'auth_role', value: role);
+
+        if (mounted) {
+          setState(() => _isLoading = false);
+          context.go('/dashboard');
+        }
+      } else {
+        throw Exception(response.data?['message'] ?? 'Login failed');
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _isLoading = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(e.toString().replaceAll('Exception: ', '')),
+            backgroundColor: AppColors.error,
+          ),
+        );
+      }
     }
   }
 
@@ -116,7 +145,7 @@ class _LoginPageState extends State<LoginPage> {
                       Icon(Icons.location_city, color: AppColors.primary, size: 28.sp),
                       SizedBox(width: AppSpacing.base),
                       Text(
-                        'EduStaff Admin',
+                        'Karmsetu Admin',
                         style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                               fontWeight: FontWeight.bold,
                               color: AppColors.primary,
@@ -142,7 +171,7 @@ class _LoginPageState extends State<LoginPage> {
                   SizedBox(height: AppSpacing.lg),
                   AppTextField(
                     labelText: 'Email Address',
-                    hintText: 'e.g. admin@edustaff.edu',
+                    hintText: 'e.g. admin@karmsetu.com',
                     controller: _emailController,
                     prefixIcon: Icons.email_outlined,
                   ),

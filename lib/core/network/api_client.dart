@@ -18,11 +18,13 @@ class ApiClient {
   final FlutterSecureStorage _storage = const FlutterSecureStorage();
 
   ApiClient() {
-    String dynamicBaseUrl = 'http://localhost:3000/api';
+    String dynamicBaseUrl =
+        'https://g842kq8k-3000.inc1.devtunnels.ms/api/v1/admin';
     if (!kIsWeb) {
       try {
         if (Platform.isAndroid) {
-          dynamicBaseUrl = 'http://10.0.2.2:3000/api';
+          dynamicBaseUrl =
+              'https://g842kq8k-3000.inc1.devtunnels.ms/api/v1/admin';
         }
       } catch (_) {}
     }
@@ -88,7 +90,10 @@ class ApiClient {
     return false;
   }
 
-  Future<Response<T>> get<T>(String path, {Map<String, dynamic>? queryParameters}) async {
+  Future<Response<T>> get<T>(
+    String path, {
+    Map<String, dynamic>? queryParameters,
+  }) async {
     try {
       return await _dio.get<T>(path, queryParameters: queryParameters);
     } on DioException catch (e) {
@@ -96,25 +101,49 @@ class ApiClient {
     }
   }
 
-  Future<Response<T>> post<T>(String path, {dynamic data, Map<String, dynamic>? queryParameters}) async {
+  Future<Response<T>> post<T>(
+    String path, {
+    dynamic data,
+    Map<String, dynamic>? queryParameters,
+  }) async {
     try {
-      return await _dio.post<T>(path, data: data, queryParameters: queryParameters);
+      return await _dio.post<T>(
+        path,
+        data: data,
+        queryParameters: queryParameters,
+      );
     } on DioException catch (e) {
       throw _handleError(e);
     }
   }
 
-  Future<Response<T>> put<T>(String path, {dynamic data, Map<String, dynamic>? queryParameters}) async {
+  Future<Response<T>> put<T>(
+    String path, {
+    dynamic data,
+    Map<String, dynamic>? queryParameters,
+  }) async {
     try {
-      return await _dio.put<T>(path, data: data, queryParameters: queryParameters);
+      return await _dio.put<T>(
+        path,
+        data: data,
+        queryParameters: queryParameters,
+      );
     } on DioException catch (e) {
       throw _handleError(e);
     }
   }
 
-  Future<Response<T>> delete<T>(String path, {dynamic data, Map<String, dynamic>? queryParameters}) async {
+  Future<Response<T>> delete<T>(
+    String path, {
+    dynamic data,
+    Map<String, dynamic>? queryParameters,
+  }) async {
     try {
-      return await _dio.delete<T>(path, data: data, queryParameters: queryParameters);
+      return await _dio.delete<T>(
+        path,
+        data: data,
+        queryParameters: queryParameters,
+      );
     } on DioException catch (e) {
       throw _handleError(e);
     }
@@ -123,11 +152,16 @@ class ApiClient {
   NetworkException _handleError(DioException error) {
     if (error.type == DioExceptionType.connectionTimeout ||
         error.type == DioExceptionType.receiveTimeout) {
-      return NetworkException('Connection timed out. Please check your internet.', 408);
+      return NetworkException(
+        'Connection timed out. Please check your internet.',
+        408,
+      );
     }
     if (error.response != null) {
       final data = error.response?.data;
-      final msg = data is Map ? data['message'] ?? 'An error occurred' : 'Server error';
+      final msg = data is Map
+          ? data['message'] ?? 'An error occurred'
+          : 'Server error';
       return NetworkException(msg, error.response?.statusCode);
     }
     return NetworkException(error.message ?? 'Unknown error occurred');

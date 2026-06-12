@@ -22,6 +22,8 @@ class AttendanceLoaded extends AttendanceState {
   final String searchQuery;
   final String statusFilter;
   final String deptFilter;
+  final String? successMessage;
+  final String? errorMessage;
 
   const AttendanceLoaded({
     required this.allRecords,
@@ -33,6 +35,8 @@ class AttendanceLoaded extends AttendanceState {
     this.searchQuery = '',
     this.statusFilter = 'All',
     this.deptFilter = 'All',
+    this.successMessage,
+    this.errorMessage,
   });
 
   AttendanceLoaded copyWith({
@@ -45,6 +49,8 @@ class AttendanceLoaded extends AttendanceState {
     String? searchQuery,
     String? statusFilter,
     String? deptFilter,
+    String? successMessage,
+    String? errorMessage,
   }) {
     return AttendanceLoaded(
       allRecords: allRecords ?? this.allRecords,
@@ -56,6 +62,8 @@ class AttendanceLoaded extends AttendanceState {
       searchQuery: searchQuery ?? this.searchQuery,
       statusFilter: statusFilter ?? this.statusFilter,
       deptFilter: deptFilter ?? this.deptFilter,
+      successMessage: successMessage, // Reset success message on subsequent copyWith
+      errorMessage: errorMessage,     // Reset error message on subsequent copyWith
     );
   }
 
@@ -70,6 +78,8 @@ class AttendanceLoaded extends AttendanceState {
         searchQuery,
         statusFilter,
         deptFilter,
+        successMessage,
+        errorMessage,
       ];
 }
 

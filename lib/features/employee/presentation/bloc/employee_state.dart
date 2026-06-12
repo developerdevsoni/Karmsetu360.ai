@@ -18,6 +18,8 @@ class EmployeeLoaded extends EmployeeState {
   final String searchQuery;
   final String statusFilter;
   final String branchFilter;
+  final String? successMessage;
+  final String? errorMessage;
 
   const EmployeeLoaded({
     required this.allEmployees,
@@ -25,6 +27,8 @@ class EmployeeLoaded extends EmployeeState {
     this.searchQuery = '',
     this.statusFilter = 'All',
     this.branchFilter = 'All',
+    this.successMessage,
+    this.errorMessage,
   });
 
   EmployeeLoaded copyWith({
@@ -33,6 +37,8 @@ class EmployeeLoaded extends EmployeeState {
     String? searchQuery,
     String? statusFilter,
     String? branchFilter,
+    String? successMessage,
+    String? errorMessage,
   }) {
     return EmployeeLoaded(
       allEmployees: allEmployees ?? this.allEmployees,
@@ -40,11 +46,21 @@ class EmployeeLoaded extends EmployeeState {
       searchQuery: searchQuery ?? this.searchQuery,
       statusFilter: statusFilter ?? this.statusFilter,
       branchFilter: branchFilter ?? this.branchFilter,
+      successMessage: successMessage, // Don't persist message on subsequent copyWith
+      errorMessage: errorMessage,     // Don't persist message on subsequent copyWith
     );
   }
 
   @override
-  List<Object?> get props => [allEmployees, filteredEmployees, searchQuery, statusFilter, branchFilter];
+  List<Object?> get props => [
+        allEmployees,
+        filteredEmployees,
+        searchQuery,
+        statusFilter,
+        branchFilter,
+        successMessage,
+        errorMessage,
+      ];
 }
 
 class EmployeeError extends EmployeeState {

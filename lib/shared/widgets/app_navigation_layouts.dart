@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import 'responsive_layout.dart';
+import 'jumping_notification_bell.dart';
 
 class NavigationItem {
   final String label;
@@ -29,7 +30,7 @@ class ResponsiveNavigationShell extends StatelessWidget {
     NavigationItem(label: 'Dashboard', icon: Icons.dashboard_outlined, routePath: '/dashboard'),
     NavigationItem(label: 'Employees', icon: Icons.badge_outlined, routePath: '/employees'),
     NavigationItem(label: 'Attendance', icon: Icons.event_available_outlined, routePath: '/attendance'),
-    NavigationItem(label: 'Payroll', icon: Icons.payments_outlined, routePath: '/payroll'),
+    NavigationItem(label: 'Tasks', icon: Icons.assignment_outlined, routePath: '/tasks'),
     NavigationItem(label: 'More', icon: Icons.menu, routePath: '/more'),
   ];
 
@@ -83,7 +84,7 @@ class AppHeader extends StatelessWidget {
               Icon(Icons.location_city, color: AppColors.primary, size: 24.sp),
               SizedBox(width: AppSpacing.base),
               Text(
-                'EduStaff Admin',
+                'Karmsetu Admin',
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(
                       fontWeight: FontWeight.bold,
                       color: AppColors.primary,
@@ -93,14 +94,7 @@ class AppHeader extends StatelessWidget {
           ),
           Row(
             children: [
-              IconButton(
-                icon: Icon(Icons.notifications_outlined, color: AppColors.textOnSurfaceVariant, size: 24.sp),
-                onPressed: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Notifications (0 New)')),
-                  );
-                },
-              ),
+              const JumpingNotificationBell(),
               SizedBox(width: AppSpacing.md),
               Container(
                 width: 32.w,

@@ -1,12 +1,15 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 import '../../../../core/utils/mock_data.dart';
+import '../../data/repositories/attendance_repository.dart';
 import 'attendance_event.dart';
 import 'attendance_state.dart';
 
 @injectable
 class AttendanceBloc extends Bloc<AttendanceEvent, AttendanceState> {
-  AttendanceBloc() : super(AttendanceInitial()) {
+  final AttendanceRepository _repository;
+
+  AttendanceBloc(this._repository) : super(AttendanceInitial()) {
     on<LoadAttendanceLogs>(_onLoadAttendanceLogs);
     on<AddAttendanceRecord>(_onAddAttendance);
     on<UpdateAttendanceRecord>(_onUpdateAttendance);
@@ -14,10 +17,10 @@ class AttendanceBloc extends Bloc<AttendanceEvent, AttendanceState> {
     on<FilterAttendanceLogs>(_onFilterAttendance);
   }
 
-  void _onLoadAttendanceLogs(LoadAttendanceLogs event, Emitter<AttendanceState> emit) {
+  Future<void> _onLoadAttendanceLogs(LoadAttendanceLogs event, Emitter<AttendanceState> emit) async {
     emit(AttendanceLoading());
     try {
-      final list = List<AttendanceRecord>.from(MockDatabase.attendanceRecords);
+      final list = await _repository.getLogs();
       final metrics = _calculateMetrics(list);
       emit(AttendanceLoaded(
         allRecords: list,
@@ -53,35 +56,44 @@ class AttendanceBloc extends Bloc<AttendanceEvent, AttendanceState> {
         lateCount: metrics['late'],
         absentCount: metrics['absent'],
         leaveCount: metrics['leave'],
+        successMessage: 'Attendance log added locally.',
       ));
     }
   }
 
-  void _onUpdateAttendance(UpdateAttendanceRecord event, Emitter<AttendanceState> emit) {
+  Future<void> _onUpdateAttendance(UpdateAttendanceRecord event, Emitter<AttendanceState> emit) async {
     if (state is AttendanceLoaded) {
       final currentState = state as AttendanceLoaded;
-      final idx = MockDatabase.attendanceRecords.indexWhere((r) => r.id == event.record.id);
-      if (idx != -1) {
-        MockDatabase.attendanceRecords[idx] = event.record;
+      
+      try {
+        await _repository.processCorrection(
+          event.record.id,
+          'APPROVED',
+          event.record.correctionReason ?? 'Approved by Admin',
+        );
+        final list = await _repository.getLogs();
+        final metrics = _calculateMetrics(list);
+        final filtered = _applyFilters(
+          list,
+          currentState.searchQuery,
+          currentState.statusFilter,
+          currentState.deptFilter,
+        );
+
+        emit(currentState.copyWith(
+          allRecords: list,
+          filteredRecords: filtered,
+          presentCount: metrics['present'],
+          lateCount: metrics['late'],
+          absentCount: metrics['absent'],
+          leaveCount: metrics['leave'],
+          successMessage: 'Attendance correction processed!',
+        ));
+      } catch (e) {
+        emit(currentState.copyWith(
+          errorMessage: 'Failed to process correction: ${e.toString().replaceAll('Exception: ', '')}',
+        ));
       }
-
-      final updatedList = List<AttendanceRecord>.from(MockDatabase.attendanceRecords);
-      final metrics = _calculateMetrics(updatedList);
-      final filtered = _applyFilters(
-        updatedList,
-        currentState.searchQuery,
-        currentState.statusFilter,
-        currentState.deptFilter,
-      );
-
-      emit(currentState.copyWith(
-        allRecords: updatedList,
-        filteredRecords: filtered,
-        presentCount: metrics['present'],
-        lateCount: metrics['late'],
-        absentCount: metrics['absent'],
-        leaveCount: metrics['leave'],
-      ));
     }
   }
 
